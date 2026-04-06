@@ -1,0 +1,53 @@
+spec_version: 1
+name: medical-triage-env
+type: environment
+description: >
+  A real-world RL environment simulating Emergency Room triage decisions.
+  An AI agent receives patient vitals, history, and chief complaint, then
+  must assign a priority level (1–5) and route the patient to the correct
+  department. Three tasks of increasing difficulty (easy → medium → hard)
+  cover common presentations: minor illness, cardiac emergency, and septic shock.
+runtime: python
+app: server.app:app
+port: 7860
+tasks:
+  - id: task_easy_1
+    difficulty: easy
+    description: "Mild URI — assign Priority 4 (Non-Urgent) and route to General."
+  - id: task_medium_1
+    difficulty: medium
+    description: "Chest pain with radiation — assign Priority 1/2 and route to Emergency/Cardiology."
+  - id: task_hard_1
+    difficulty: hard
+    description: "Elderly sepsis presentation — assign Priority 1 (Immediate) and route to ICU/Emergency."
+reward_range: [0.0, 1.0]
+action_space:
+  type: object
+  properties:
+    priority_level:
+      type: integer
+      minimum: 1
+      maximum: 5
+    department_routing:
+      type: string
+      enum: [ICU, Emergency, Surgery, Cardiology, Neurology, General, Pediatrics, Psychiatry, Discharge]
+    recommended_action:
+      type: string
+      maxLength: 200
+observation_space:
+  type: object
+  properties:
+    patient_id: {type: string}
+    age: {type: integer}
+    sex: {type: string}
+    chief_complaint: {type: string}
+    vitals: {type: object}
+    history: {type: array}
+    allergies: {type: array}
+    current_medications: {type: array}
+    task_id: {type: string}
+    step_count: {type: integer}
+    done: {type: boolean}
+    reward: {type: number}
+    score: {type: number}
+    feedback: {type: string}
